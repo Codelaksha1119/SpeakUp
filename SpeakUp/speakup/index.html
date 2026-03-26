@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SpeakUp — You Are Not Alone</title>
+<meta name="description" content="SpeakUp: A safe, anonymous space for women to report harassment and access support."/>
+<style>
+:root{
+  --pink-deep:#e91e8c;--pink-mid:#f06292;--pink-light:#f8bbd0;
+  --pink-pale:#fce4ec;--white:#fff;--text-dark:#3d1a2e;
+  --text-mid:#6d3b55;--text-soft:#9e6b80;--radius:12px;
+  --shadow:0 4px 24px rgba(233,30,140,.12);--trans:all .2s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--pink-pale);color:var(--text-dark);min-height:100vh;line-height:1.6}
+a{color:var(--pink-deep)}a:hover{text-decoration:underline}
+/* Skip link */
+.skip{position:absolute;top:-40px;left:0;background:var(--pink-deep);color:#fff;padding:8px 16px;border-radius:0 0 8px 0;z-index:9999;transition:top .2s}
+.skip:focus{top:0}
+/* Quick Exit */
+#qe{position:fixed;top:14px;right:14px;z-index:9000;background:var(--pink-deep);color:#fff;border:none;border-radius:50px;padding:10px 18px;font-size:.85rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 2px 12px rgba(233,30,140,.4);transition:var(--trans)}
+#qe:hover,#qe:focus{background:#c2185b;transform:scale(1.05);outline:3px solid #fff;outline-offset:2px}
+.tip-wrap{position:relative;display:inline-flex}
+.tip-wrap .tip{position:absolute;top:110%;right:0;background:var(--text-dark);color:#fff;font-size:.75rem;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;role:tooltip}
+.tip-wrap:hover .tip,.tip-wrap:focus-within .tip{opacity:1}
+/* Nav */
+nav{background:var(--white);box-shadow:0 2px 12px rgba(233,30,140,.1);position:sticky;top:0;z-index:800;padding:0 20px}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.5rem;font-weight:800;color:var(--pink-deep);letter-spacing:-.5px;background:none;border:none;cursor:pointer;padding:0}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links button{background:none;border:none;padding:9px 18px;border-radius:50px;font-size:.95rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:var(--trans);min-height:44px}
+.nav-links button:hover,.nav-links button[aria-current=page]{background:var(--pink-pale);color:var(--pink-deep)}
+.nav-links button:focus{outline:3px solid var(--pink-mid);outline-offset:2px}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px;color:var(--pink-deep);font-size:1.5rem;min-width:44px;min-height:44px;align-items:center;justify-content:center}
+/* Sections */
+.sec{display:none;min-height:calc(100vh - 64px);padding:36px 20px 80px}
+.sec.active{display:block}
+.wrap{max-width:960px;margin:0 auto}
+/* Hero */
+.hero{text-align:center;padding:56px 24px 44px;background:linear-gradient(135deg,var(--pink-pale) 0%,#fff 55%,var(--pink-light) 100%);border-radius:var(--radius);margin-bottom:36px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;color:var(--pink-deep);margin-bottom:14px}
+.hero p{font-size:1.1rem;color:var(--text-mid);max-width:580px;margin:0 auto 28px}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;border:none;transition:var(--trans);min-height:44px;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--pink-deep),var(--pink-mid));color:#fff;box-shadow:0 4px 16px rgba(233,30,140,.3)}
+.btn-primary:hover,.btn-primary:focus{transform:translateY(-2px);box-shadow:0 6px 20px rgba(233,30,140,.4);color:#fff;text-decoration:none}
+.btn-outline{background:transparent;border:2px solid var(--pink-deep);color:var(--pink-deep)}
+.btn-outline:hover,.btn-outline:focus{background:var(--pink-pale)}
+.btn:focus{outline:3px solid var(--pink-deep);outline-offset:3px}
+.btn-sm{padding:8px 18px;font-size:.9rem}
+/* Cards */
+.card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);margin-bottom:22px}
+.card h2{color:var(--pink-deep);margin-bottom:10px;font-size:1.25rem}
+/* Feature grid */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:28px}
+.feat{background:var(--white);border-radius:var(--radius);padding:22px;text-align:center;box-shadow:var(--shadow)}
+.feat .ico{font-size:2rem;margin-bottom:10px}
+.feat h3{color:var(--pink-deep);margin-bottom:6px;font-size:.95rem}
+.feat p{font-size:.85rem;color:var(--text-soft)}
+</style>
+<style>
+/* Step indicator */
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:30px}
+.sdot{width:34px;height:34px;border-radius:50%;background:var(--pink-light);color:var(--text-mid);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;transition:var(--trans);flex-shrink:0}
+.sdot.active{background:var(--pink-deep);color:#fff;box-shadow:0 0 0 4px var(--pink-light)}
+.sdot.done{background:var(--pink-mid);color:#fff}
+.sline{flex:1;height:3px;background:var(--pink-light);max-width:56px}
+.sline.done{background:var(--pink-mid)}
+/* Form */
+.form-wrap{max-width:620px;margin:0 auto}
+.fstep{display:none}.fstep.active{display:block}
+.field{margin-bottom:20px;position:relative}
+.field label{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--text-mid);margin-bottom:6px;font-size:.95rem}
+.field input,.field select,.field textarea{width:100%;padding:12px 16px;border:2px solid var(--pink-light);border-radius:var(--radius);font-size:1rem;font-family:inherit;color:var(--text-dark);background:var(--white);transition:var(--trans)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--pink-deep);box-shadow:0 0 0 3px rgba(233,30,140,.15)}
+.field textarea{resize:vertical;min-height:100px}
+.ferr{color:#b71c1c;font-size:.85rem;margin-top:5px;display:none;align-items:center;gap:4px}
+.ferr.show{display:flex}
+/* Toggle */
+.tog-row{display:flex;align-items:center;gap:12px;padding:4px 0}
+.tog{position:relative;width:52px;height:28px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-sl{position:absolute;inset:0;background:var(--pink-light);border-radius:50px;cursor:pointer;transition:var(--trans)}
+.tog-sl::before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:var(--trans);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tog input:checked+.tog-sl{background:var(--pink-deep)}
+.tog input:checked+.tog-sl::before{transform:translateX(24px)}
+.tog input:focus+.tog-sl{box-shadow:0 0 0 3px rgba(233,30,140,.3)}
+/* Slider */
+.sl-wrap{display:flex;flex-direction:column;gap:6px}
+.sl-labels{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-soft)}
+.sl-val{text-align:center;font-weight:700;color:var(--pink-deep);font-size:1.1rem;min-height:28px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,var(--pink-deep) 0%,var(--pink-deep) var(--pct,50%),var(--pink-light) var(--pct,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--pink-deep);box-shadow:0 2px 8px rgba(233,30,140,.4);transition:var(--trans)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--pink-deep);border:none;box-shadow:0 2px 8px rgba(233,30,140,.4)}
+input[type=range]:focus{outline:3px solid rgba(233,30,140,.4);outline-offset:4px}
+/* Checkbox */
+.chk-row{display:flex;align-items:flex-start;gap:10px;padding:4px 0}
+.chk-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink-deep);flex-shrink:0;margin-top:2px;cursor:pointer}
+.chk-row label{font-size:.95rem;color:var(--text-mid);cursor:pointer}
+/* Form nav */
+.fnav{display:flex;justify-content:space-between;margin-top:26px;gap:12px;flex-wrap:wrap}
+/* Checkmark overlay */
+#chk-anim{display:none;position:fixed;inset:0;z-index:8000;background:rgba(252,228,236,.7);align-items:center;justify-content:center;pointer-events:none}
+#chk-anim.show{display:flex}
+.chk-circle{width:80px;height:80px;border-radius:50%;background:var(--pink-deep);display:flex;align-items:center;justify-content:center;animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) forwards}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.chk-circle svg{animation:drawChk .4s .3s ease forwards;stroke-dasharray:40;stroke-dashoffset:40}
+@keyframes drawChk{to{stroke-dashoffset:0}}
+/* Confirmation */
+.confirm{text-align:center;padding:40px 20px}
+.confirm .big{font-size:3.5rem;margin-bottom:14px}
+.confirm h2{color:var(--pink-deep);font-size:1.8rem;margin-bottom:10px}
+.confirm p{color:var(--text-mid);margin-bottom:16px;max-width:480px;margin-left:auto;margin-right:auto}
+.ref{background:var(--pink-pale);border:2px dashed var(--pink-mid);border-radius:var(--radius);padding:14px 24px;font-size:1.3rem;font-weight:800;color:var(--pink-deep);letter-spacing:2px;display:inline-block;margin:16px 0}
+/* Support */
+.cat-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.cat-btn{padding:8px 18px;border-radius:50px;border:2px solid var(--pink-light);background:var(--white);color:var(--text-mid);font-size:.9rem;font-weight:600;cursor:pointer;transition:var(--trans);min-height:44px}
+.cat-btn:hover,.cat-btn.active{background:var(--pink-deep);color:#fff;border-color:var(--pink-deep)}
+.cat-btn:focus{outline:3px solid var(--pink-mid);outline-offset:2px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.res-card{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.res-card h3{color:var(--text-dark);font-size:1rem;margin:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-helpline{background:#fce4ec;color:#c2185b}
+.badge-legal{background:#e8eaf6;color:#3949ab}
+.badge-counseling{background:#e8f5e9;color:#2e7d32}
+.badge-community{background:#fff3e0;color:#e65100}
+.res-desc{font-size:.9rem;color:var(--text-soft);line-height:1.5}
+.res-contact{font-size:.88rem;color:var(--text-mid);display:flex;flex-direction:column;gap:4px}
+.res-contact a{color:var(--pink-deep);font-weight:600}
+.res-hours{font-size:.8rem;color:var(--text-soft);display:flex;align-items:center;gap:4px}
+/* Chat */
+#chat-fab{position:fixed;bottom:24px;right:24px;z-index:7000;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--pink-deep),var(--pink-mid));color:#fff;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 16px rgba(233,30,140,.4);transition:var(--trans);display:flex;align-items:center;justify-content:center}
+#chat-fab:hover,#chat-fab:focus{transform:scale(1.1);outline:3px solid var(--pink-light);outline-offset:2px}
+#chat-panel{position:fixed;bottom:90px;right:24px;width:340px;max-height:500px;background:var(--white);border-radius:var(--radius);box-shadow:0 8px 40px rgba(233,30,140,.2);display:none;flex-direction:column;z-index:7000;overflow:hidden}
+#chat-panel.open{display:flex}
+.chat-head{background:linear-gradient(135deg,var(--pink-deep),var(--pink-mid));color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.chat-head h3{font-size:1rem;margin:0}
+.chat-close{background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;padding:4px;border-radius:4px;min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center}
+.chat-close:focus{outline:2px solid #fff}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:.9rem;line-height:1.5;word-break:break-word}
+.msg.bot{background:var(--pink-pale);color:var(--text-dark);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--pink-deep);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-opts{display:flex;flex-direction:column;gap:6px;padding:0 14px 10px}
+.chat-opt-btn{background:var(--pink-pale);border:1px solid var(--pink-light);color:var(--pink-deep);border-radius:50px;padding:7px 14px;font-size:.85rem;font-weight:600;cursor:pointer;text-align:left;transition:var(--trans);min-height:36px}
+.chat-opt-btn:hover,.chat-opt-btn:focus{background:var(--pink-deep);color:#fff;outline:none}
+.chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--pink-light)}
+.chat-input-row input{flex:1;padding:10px 14px;border:2px solid var(--pink-light);border-radius:50px;font-size:.9rem;font-family:inherit;color:var(--text-dark)}
+.chat-input-row input:focus{outline:none;border-color:var(--pink-deep)}
+.chat-send{background:var(--pink-deep);color:#fff;border:none;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--trans)}
+.chat-send:hover,.chat-send:focus{background:#c2185b;outline:3px solid var(--pink-light)}
+.escalate-btn{margin:0 14px 10px;background:transparent;border:2px solid var(--pink-mid);color:var(--pink-deep);border-radius:50px;padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--trans);min-height:36px}
+.escalate-btn:hover,.escalate-btn:focus{background:var(--pink-pale)}
+/* Tooltip inline */
+.info-tip{position:relative;display:inline-flex;align-items:center;cursor:help}
+.info-tip .tip-text{position:absolute;bottom:120%;left:50%;transform:translateX(-50%);background:var(--text-dark);color:#fff;font-size:.75rem;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;font-weight:400}
+.info-tip:hover .tip-text,.info-tip:focus .tip-text{opacity:1}
+/* Section heading */
+.sec-head{margin-bottom:28px}
+.sec-head h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;color:var(--pink-deep);margin-bottom:8px}
+.sec-head p{color:var(--text-mid);font-size:1rem;max-width:560px}
+/* Affirmation banner */
+.affirm{background:linear-gradient(135deg,var(--pink-deep),var(--pink-mid));color:#fff;border-radius:var(--radius);padding:18px 24px;margin-bottom:28px;font-size:1rem;font-weight:600;text-align:center}
+/* Live region */
+#live-region{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+/* Mobile nav */
+@media(max-width:640px){
+  .hamburger{display:flex}
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--white);flex-direction:column;padding:12px;box-shadow:0 4px 12px rgba(233,30,140,.1);z-index:799}
+  .nav-links.open{display:flex}
+  .nav-links button{border-radius:var(--radius);text-align:left;padding:12px 16px}
+  #chat-panel{width:100%;right:0;bottom:0;max-height:100vh;border-radius:var(--radius) var(--radius) 0 0}
+  #chat-panel.open{display:flex}
+  .res-grid{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr 1fr}
+  #qe{top:10px;right:10px;padding:8px 14px;font-size:.8rem}
+}
+@media(max-width:380px){.features{grid-template-columns:1fr}}
+/* Focus visible */
+:focus-visible{outline:3px solid var(--pink-deep);outline-offset:2px}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to main content</a>
+<noscript><p style="text-align:center;padding:40px;color:#c2185b;font-size:1.1rem">SpeakUp requires JavaScript to run. Please enable it in your browser settings.</p></noscript>
+
+<!-- Quick Exit -->
+<div class="tip-wrap">
+  <button id="qe" aria-label="Quick Exit — press Escape to exit immediately" aria-describedby="qe-tip" onclick="quickExit()">
+    🚪 Quick Exit
+  </button>
+  <span class="tip" id="qe-tip" role="tooltip">Press Esc to exit instantly</span>
+</div>
+
+<!-- Live region for screen readers -->
+<div id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Checkmark animation overlay -->
+<div id="chk-anim" role="status" aria-label="Step completed">
+  <div class="chk-circle">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <polyline points="6,18 14,26 30,10" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button class="logo" onclick="showSection('home')" aria-label="SpeakUp home">Speak<span>Up</span></button>
+    <button class="hamburger" id="ham-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-list" onclick="toggleNav()">☰</button>
+    <ul class="nav-links" id="nav-list" role="list">
+      <li><button onclick="navTo('home')" id="nav-home" aria-current="page">🏠 Home</button></li>
+      <li><button onclick="navTo('report')" id="nav-report">📝 Report</button></li>
+      <li><button onclick="navTo('support')" id="nav-support">💜 Help & Support</button></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- ── HOME ── -->
+<section id="sec-home" class="sec active" aria-labelledby="home-h1">
+  <div class="wrap">
+    <div class="hero">
+      <div style="font-size:3rem;margin-bottom:12px" aria-hidden="true">💜</div>
+      <h1 id="home-h1">You are not alone.</h1>
+      <p>SpeakUp is a safe, confidential space where your voice matters. Share what happened at your own pace — no names, no judgement, just support.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="navTo('report')">📝 Share Your Story</button>
+        <button class="btn btn-outline" onclick="navTo('support')">💜 Find Support</button>
+      </div>
+    </div>
+    <div class="affirm" role="note">
+      "Your courage in speaking up can protect others. Every report matters — including yours."
+    </div>
+    <div class="features" role="list">
+      <div class="feat" role="listitem">
+        <div class="ico" aria-hidden="true">🔒</div>
+        <h3>Completely Anonymous</h3>
+        <p>No name, no email, no identity required. Your privacy is our priority.</p>
+      </div>
+      <div class="feat" role="listitem">
+        <div class="ico" aria-hidden="true">💬</div>
+        <h3>Confidential Chat</h3>
+        <p>Talk to our supportive chatbot anytime. History is never saved.</p>
+      </div>
+      <div class="feat" role="listitem">
+        <div class="ico" aria-hidden="true">🚪</div>
+        <h3>Quick Exit</h3>
+        <p>Leave instantly with one click. Your visit stays private.</p>
+      </div>
+      <div class="feat" role="listitem">
+        <div class="ico" aria-hidden="true">📚</div>
+        <h3>Real Resources</h3>
+        <p>Helplines, legal aid, counseling — all in one place, ready when you are.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── REPORT ── -->
+<section id="sec-report" class="sec" aria-labelledby="report-h1">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1 id="report-h1">Share What Happened</h1>
+      <p>Take your time. You don't need to share anything you're not comfortable with. This form is completely anonymous.</p>
+    </div>
+    <div class="form-wrap">
+      <!-- Step indicator -->
+      <div class="steps" role="list" aria-label="Form progress">
+        <div class="sdot active" id="sdot-1" role="listitem" aria-label="Step 1 of 3: Incident Details">1</div>
+        <div class="sline" id="sline-1"></div>
+        <div class="sdot" id="sdot-2" role="listitem" aria-label="Step 2 of 3: Location and Frequency">2</div>
+        <div class="sline" id="sline-2"></div>
+        <div class="sdot" id="sdot-3" role="listitem" aria-label="Step 3 of 3: Additional Context">3</div>
+      </div>
+
+      <form id="report-form" novalidate aria-label="Anonymous incident report form">
+
+        <!-- Step 1 -->
+        <div class="fstep active card" id="fstep-1" aria-labelledby="step1-heading">
+          <h2 id="step1-heading" style="color:var(--pink-deep);margin-bottom:18px">Step 1: Incident Details</h2>
+          <div class="field">
+            <label for="inc-type">
+              What type of incident occurred?
+              <span class="info-tip" tabindex="0" aria-describedby="tip-type">
+                ℹ️<span class="tip-text" id="tip-type" role="tooltip">Choose the category that best describes what happened</span>
+              </span>
+            </label>
+            <select id="inc-type" name="incidentType" aria-required="true" aria-describedby="err-type">
+              <option value="">— Please choose —</option>
+              <option value="harassment">Harassment</option>
+              <option value="discrimination">Discrimination</option>
+              <option value="assault">Physical or Sexual Assault</option>
+              <option value="stalking">Stalking or Threatening Behaviour</option>
+              <option value="online">Online Abuse</option>
+              <option value="other">Other</option>
+            </select>
+            <div class="ferr" id="err-type" role="alert" aria-live="polite">⚠ Let's fill this in together — please choose an incident type.</div>
+          </div>
+          <div class="field">
+            <label for="inc-date">
+              When did this happen?
+              <span class="info-tip" tabindex="0" aria-describedby="tip-date">
+                ℹ️<span class="tip-text" id="tip-date" role="tooltip">An approximate date is fine — even just the month and year</span>
+              </span>
+            </label>
+            <input type="date" id="inc-date" name="incidentDate" aria-required="true" aria-describedby="err-date" max=""/>
+            <div class="ferr" id="err-date" role="alert" aria-live="polite">⚠ We'd love to know when this happened — please add a date.</div>
+          </div>
+          <div class="field">
+            <label for="inc-desc">
+              In your own words, what happened?
+              <span class="info-tip" tabindex="0" aria-describedby="tip-desc">
+                ℹ️<span class="tip-text" id="tip-desc" role="tooltip">Share as much or as little as you feel comfortable with</span>
+              </span>
+            </label>
+            <textarea id="inc-desc" name="description" rows="5" placeholder="You can write as much or as little as you like…" aria-required="true" aria-describedby="err-desc"></textarea>
+            <div class="ferr" id="err-desc" role="alert" aria-live="polite">⚠ Please share a brief description — even a few words help.</div>
+          </div>
+          <div class="fnav">
+            <span></span>
+            <button type="button" class="btn btn-primary" onclick="nextStep(1)" aria-label="Continue to step 2">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="fstep card" id="fstep-2" aria-labelledby="step2-heading">
+          <h2 id="step2-heading" style="color:var(--pink-deep);margin-bottom:18px">Step 2: Location & Frequency</h2>
+          <div class="field">
+            <label id="loc-toggle-label">
+              Would you like to include location details?
+              <span class="info-tip" tabindex="0" aria-describedby="tip-loc">
+                ℹ️<span class="tip-text" id="tip-loc" role="tooltip">This is completely optional and helps identify patterns</span>
+              </span>
+            </label>
+            <div class="tog-row">
+              <label class="tog" aria-label="Include location details toggle">
+                <input type="checkbox" id="loc-toggle" name="includeLocation" onchange="toggleLocation()" aria-controls="loc-details-wrap"/>
+                <span class="tog-sl"></span>
+              </label>
+              <span id="loc-toggle-status" aria-live="polite">No — location not included</span>
+            </div>
+          </div>
+          <div class="field" id="loc-details-wrap" style="display:none">
+            <label for="loc-details">Where did this happen? <span style="font-weight:400;color:var(--text-soft)">(optional)</span></label>
+            <input type="text" id="loc-details" name="locationDetails" placeholder="e.g. workplace, public transport, online…" aria-describedby="tip-loc-detail"/>
+            <div style="font-size:.8rem;color:var(--text-soft);margin-top:4px" id="tip-loc-detail">You can be as general or specific as you like — a city or type of place is fine.</div>
+          </div>
+          <div class="field">
+            <label id="freq-label">
+              How often has this occurred?
+              <span class="info-tip" tabindex="0" aria-describedby="tip-freq">
+                ℹ️<span class="tip-text" id="tip-freq" role="tooltip">1 = once, 10 = ongoing / very frequent</span>
+              </span>
+            </label>
+            <div class="sl-wrap">
+              <div class="sl-val" id="freq-val" aria-live="polite" aria-label="Frequency value">5</div>
+              <input type="range" id="freq-slider" name="frequency" min="1" max="10" value="5"
+                aria-labelledby="freq-label" aria-valuemin="1" aria-valuemax="10" aria-valuenow="5"
+                oninput="updateSlider(this,'freq-val')"/>
+              <div class="sl-labels"><span>Once</span><span>Very frequent</span></div>
+            </div>
+          </div>
+          <div class="fnav">
+            <button type="button" class="btn btn-outline" onclick="prevStep(2)" aria-label="Go back to step 1">← Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(2)" aria-label="Continue to step 3">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="fstep card" id="fstep-3" aria-labelledby="step3-heading">
+          <h2 id="step3-heading" style="color:var(--pink-deep);margin-bottom:18px">Step 3: Additional Context</h2>
+          <div class="field">
+            <label id="sev-label">
+              How severely did this affect you?
+              <span class="info-tip" tabindex="0" aria-describedby="tip-sev">
+                ℹ️<span class="tip-text" id="tip-sev" role="tooltip">1 = mildly upsetting, 5 = severely traumatic</span>
+              </span>
+            </label>
+            <div class="sl-wrap">
+              <div class="sl-val" id="sev-val" aria-live="polite" aria-label="Severity value">3</div>
+              <input type="range" id="sev-slider" name="severity" min="1" max="5" value="3"
+                aria-labelledby="sev-label" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3"
+                oninput="updateSlider(this,'sev-val')"/>
+              <div class="sl-labels"><span>Mildly upsetting</span><span>Severely traumatic</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="add-notes">Anything else you'd like to share? <span style="font-weight:400;color:var(--text-soft)">(optional)</span></label>
+            <textarea id="add-notes" name="additionalNotes" rows="4" placeholder="Any other details, context, or how you're feeling right now…"></textarea>
+          </div>
+          <div class="field">
+            <div class="chk-row">
+              <input type="checkbox" id="consent" name="consent" aria-required="true" aria-describedby="err-consent"/>
+              <label for="consent">I understand this report is anonymous and may be used to identify patterns of harm and improve safety for others.</label>
+            </div>
+            <div class="ferr" id="err-consent" role="alert" aria-live="polite">⚠ Please tick the box above to continue — your understanding matters to us.</div>
+          </div>
+          <div class="fnav">
+            <button type="button" class="btn btn-outline" onclick="prevStep(3)" aria-label="Go back to step 2">← Back</button>
+            <button type="button" class="btn btn-primary" onclick="submitReport()" aria-label="Submit your anonymous report">💜 Submit Report</button>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Confirmation -->
+      <div id="confirm-screen" class="card confirm" style="display:none" aria-labelledby="confirm-h2" role="region">
+        <div class="big" aria-hidden="true">💜</div>
+        <h2 id="confirm-h2">Thank you for your courage.</h2>
+        <p>Your report has been received. You did something incredibly brave today, and your voice matters. You are not alone in this.</p>
+        <p>Your anonymous reference code:</p>
+        <div class="ref" id="ref-code" aria-label="Your reference code" aria-live="polite"></div>
+        <p style="font-size:.85rem;color:var(--text-soft)">Keep this code safe — you may use it to follow up if needed.</p>
+        <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="navTo('support')">💜 Find Support Resources</button>
+          <button class="btn btn-outline" onclick="resetReport()">Submit Another Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SUPPORT ── -->
+<section id="sec-support" class="sec" aria-labelledby="support-h1">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1 id="support-h1">Help & Support</h1>
+      <p>You deserve support. Here are trusted resources — helplines, legal advice, counseling, and community groups — ready whenever you need them.</p>
+    </div>
+    <div class="cat-filter" role="group" aria-label="Filter resources by category">
+      <button class="cat-btn active" onclick="filterRes('all')" aria-pressed="true">All</button>
+      <button class="cat-btn" onclick="filterRes('helpline')" aria-pressed="false">📞 Helplines</button>
+      <button class="cat-btn" onclick="filterRes('legal')" aria-pressed="false">⚖️ Legal</button>
+      <button class="cat-btn" onclick="filterRes('counseling')" aria-pressed="false">🌿 Counseling</button>
+      <button class="cat-btn" onclick="filterRes('community')" aria-pressed="false">🤝 Community</button>
+    </div>
+    <div class="res-grid" id="res-grid" role="list" aria-label="Support resources"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- Chat FAB -->
+<button id="chat-fab" aria-label="Open support chat" aria-expanded="false" aria-controls="chat-panel" onclick="toggleChat()">💬</button>
+
+<!-- Chat Panel -->
+<div id="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+  <div class="chat-head">
+    <h3 id="chat-title">💜 SpeakUp Support Chat</h3>
+    <button class="chat-close" onclick="closeChat()" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs" aria-live="polite" aria-label="Chat messages" tabindex="0"></div>
+  <div class="chat-opts" id="chat-opts"></div>
+  <button class="escalate-btn" onclick="escalateChat()" aria-label="Connect with a human support agent">👤 Connect with a human agent</button>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Type your message…" aria-label="Chat message input" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()" aria-label="Send message">➤</button>
+  </div>
+</div>
+
+<script>
+// ── App State ──
+const AppState = {
+  currentSection: 'home',
+  report: { step: 1, data: {} },
+  chat: { open: false, messages: [] },
+  navOpen: false
+};
+
+// ── Support Resources Data ──
+const RESOURCES = [
+  { id:'r1', name:'National Domestic Violence Hotline', category:'helpline',
+    description:'Confidential support for anyone experiencing domestic violence, abuse, or stalking. Trained advocates available 24/7 via phone, chat, or text.',
+    phone:'1-800-799-7233', url:'https://www.thehotline.org', hours:'24/7' },
+  { id:'r2', name:'RAINN Sexual Assault Hotline', category:'helpline',
+    description:'Connects survivors of sexual violence with local support services. Free, confidential, available around the clock.',
+    phone:'1-800-656-4673', url:'https://www.rainn.org', hours:'24/7' },
+  { id:'r3', name:'Crisis Text Line', category:'helpline',
+    description:'Text HOME to 741741 to reach a trained crisis counselor. Free, confidential support for any crisis situation.',
+    phone:'Text HOME to 741741', url:'https://www.crisistextline.org', hours:'24/7' },
+  { id:'r4', name:'Victim Rights Law Center', category:'legal',
+    description:'Provides free legal representation and resources to sexual assault survivors. Helps navigate civil legal issues arising from assault.',
+    phone:null, url:'https://www.victimrights.org', hours:'Mon–Fri 9am–5pm ET' },
+  { id:'r5', name:'Legal Aid Society', category:'legal',
+    description:'Free civil legal services for low-income individuals, including protection orders, housing, and employment discrimination cases.',
+    phone:'1-888-346-5592', url:'https://www.legalaid.org', hours:'Mon–Fri 9am–5pm' },
+  { id:'r6', name:'WomensLaw.org', category:'legal',
+    description:'Plain-language legal information for abuse survivors. Covers restraining orders, custody, immigration, and more across all US states.',
+    phone:null, url:'https://www.womenslaw.org', hours:null },
+  { id:'r7', name:'BetterHelp Online Counseling', category:'counseling',
+    description:'Affordable online therapy with licensed counselors. Match with a therapist specialising in trauma, anxiety, and relationship issues.',
+    phone:null, url:'https://www.betterhelp.com', hours:'Flexible — book anytime' },
+  { id:'r8', name:'Psychology Today Therapist Finder', category:'counseling',
+    description:'Search thousands of licensed therapists by location, specialty, and insurance. Filter for trauma-informed and gender-sensitive practitioners.',
+    phone:null, url:'https://www.psychologytoday.com/us/therapists', hours:null },
+  { id:'r9', name:'SAMHSA National Helpline', category:'counseling',
+    description:'Free, confidential treatment referrals for mental health and substance use disorders. Available in English and Spanish.',
+    phone:'1-800-662-4357', url:'https://www.samhsa.gov/find-help/national-helpline', hours:'24/7' },
+  { id:'r10', name:'Time\'s Up Foundation', category:'community',
+    description:'Advocates for safe, fair, and dignified work for women. Connects survivors with legal defence funds and community support networks.',
+    phone:null, url:'https://timesupfoundation.org', hours:null },
+  { id:'r11', name:'Me Too Movement', category:'community',
+    description:'Global community supporting survivors of sexual violence. Offers resources, community stories, and advocacy tools for healing and change.',
+    phone:null, url:'https://metoomvmt.org', hours:null },
+  { id:'r12', name:'Futures Without Violence', category:'community',
+    description:'Provides training, resources, and advocacy to end violence against women and children. Connects communities with prevention programmes.',
+    phone:null, url:'https://www.futureswithoutviolence.org', hours:null }
+];
+
+// ── Chatbot Responses ──
+const BOT_RESPONSES = [
+  { keywords:['hello','hi','hey','start','help'], response:"Hello, and welcome 💜 I'm here for you. You can ask me about reporting an incident, finding support resources, or just talk. What's on your mind?", options:['I want to report something','I need emotional support','I need legal advice','I need a helpline'] },
+  { keywords:['report','incident','complaint','submit','form'], response:"You're so brave for considering this. Our anonymous report form is completely confidential — no name or contact details needed. Would you like me to take you there?", options:['Yes, take me to the form','Tell me more first','I need support first'] },
+  { keywords:['safe','safety','danger','scared','afraid','unsafe'], response:"Your safety is the most important thing right now. If you're in immediate danger, please call emergency services (911 or your local number). If you need to leave this site quickly, press the 🚪 Quick Exit button or press Escape.", options:['I\'m safe but need support','Call emergency services','Find a safe shelter'] },
+  { keywords:['legal','law','lawyer','rights','court','police'], response:"You have rights, and there are people who can help you understand them. Our Help & Support section has free legal resources and organisations that specialise in supporting survivors.", options:['Show me legal resources','I want to report to police','I need a protection order'] },
+  { keywords:['counsel','therapy','therapist','mental health','anxiety','trauma','ptsd'], response:"What you're feeling is valid, and you deserve support. Speaking with a counselor can really help. I can point you to some free and affordable options.", options:['Show me counseling resources','I need to talk right now','Crisis support'] },
+  { keywords:['helpline','hotline','phone','call','crisis'], response:"There are caring people ready to listen right now. The National Domestic Violence Hotline (1-800-799-7233) and RAINN (1-800-656-4673) are available 24/7.", options:['Show all helplines','I need crisis text support','I\'m okay, just exploring'] },
+  { keywords:['anonymous','private','identity','name','personal'], response:"Your privacy is our absolute priority. SpeakUp never asks for your name, email, or any identifying information. Your report is completely anonymous.", options:['Start a report','How does it work?','I have more questions'] },
+  { keywords:['alone','lonely','nobody','no one','isolated'], response:"You are not alone — not even close 💜 Millions of women have been through this, and there is a whole community of support around you. You reached out today, and that took real courage.", options:['Find community support','Talk to someone now','Read others\' stories'] },
+  { keywords:['thank','thanks','appreciate','helpful'], response:"You're so welcome 💜 Remember, you can come back anytime. You deserve support, and you deserve to feel safe.", options:['I have another question','Close chat'] },
+];
+
+const FALLBACK_OPTIONS = ['I want to report an incident','I need a helpline','I need legal help','I need counseling','I\'m in immediate danger','I just need to talk'];
+
+// ── Utility ──
+function announce(msg){ const r=document.getElementById('live-region'); r.textContent=''; setTimeout(()=>r.textContent=msg,50); }
+
+function generateRefCode(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const p=()=>Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('');
+  return `SPK-${p()}-${new Date().getFullYear()}`;
+}
+
+function updateSlider(el, valId){
+  const pct=((el.value-el.min)/(el.max-el.min)*100).toFixed(0);
+  el.style.setProperty('--pct', pct+'%');
+  const v=document.getElementById(valId);
+  v.textContent=el.value;
+  el.setAttribute('aria-valuenow', el.value);
+}
+
+// ── Navigation ──
+function showSection(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  AppState.currentSection=id;
+  document.querySelectorAll('.nav-links button').forEach(b=>b.removeAttribute('aria-current'));
+  const nb=document.getElementById('nav-'+id);
+  if(nb) nb.setAttribute('aria-current','page');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function navTo(id){
+  showSection(id);
+  if(id==='support') renderResources('all');
+  closeNavMobile();
+}
+
+function toggleNav(){
+  AppState.navOpen=!AppState.navOpen;
+  const nl=document.getElementById('nav-list');
+  const hb=document.getElementById('ham-btn');
+  nl.classList.toggle('open', AppState.navOpen);
+  hb.setAttribute('aria-expanded', AppState.navOpen);
+  hb.textContent=AppState.navOpen?'✕':'☰';
+}
+
+function closeNavMobile(){
+  AppState.navOpen=false;
+  document.getElementById('nav-list').classList.remove('open');
+  const hb=document.getElementById('ham-btn');
+  hb.setAttribute('aria-expanded','false');
+  hb.textContent='☰';
+}
+
+// ── Quick Exit ──
+function quickExit(){
+  try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
+  document.cookie.split(';').forEach(c=>{
+    document.cookie=c.replace(/^ +/,'').replace(/=.*/,'=;expires='+new Date(0).toUTCString()+';path=/');
+  });
+  window.history.replaceState(null,'','about:blank');
+  window.location.replace('https://weather.com');
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') quickExit(); });
+
+// ── Report Form ──
+function validateStep1(){
+  let ok=true;
+  const type=document.getElementById('inc-type');
+  const date=document.getElementById('inc-date');
+  const desc=document.getElementById('inc-desc');
+  const eType=document.getElementById('err-type');
+  const eDate=document.getElementById('err-date');
+  const eDesc=document.getElementById('err-desc');
+  eType.classList.remove('show'); eDate.classList.remove('show'); eDesc.classList.remove('show');
+  if(!type.value){ eType.classList.add('show'); if(ok){ type.focus(); ok=false; } }
+  if(!date.value){ eDate.classList.add('show'); if(ok){ date.focus(); ok=false; } }
+  if(!desc.value.trim()){ eDesc.classList.add('show'); if(ok){ desc.focus(); ok=false; } }
+  return ok;
+}
+
+function validateStep3(){
+  const consent=document.getElementById('consent');
+  const eConsent=document.getElementById('err-consent');
+  eConsent.classList.remove('show');
+  if(!consent.checked){ eConsent.classList.add('show'); consent.focus(); return false; }
+  return true;
+}
+
+function saveStepData(step){
+  if(step===1){
+    AppState.report.data.step1={
+      incidentType: document.getElementById('inc-type').value,
+      date: document.getElementById('inc-date').value,
+      description: document.getElementById('inc-desc').value
+    };
+  } else if(step===2){
+    AppState.report.data.step2={
+      includeLocation: document.getElementById('loc-toggle').checked,
+      locationDetails: document.getElementById('loc-details').value,
+      frequency: document.getElementById('freq-slider').value
+    };
+  } else if(step===3){
+    AppState.report.data.step3={
+      severity: document.getElementById('sev-slider').value,
+      additionalNotes: document.getElementById('add-notes').value,
+      consent: document.getElementById('consent').checked
+    };
+  }
+}
+
+function restoreStepData(step){
+  if(step===1 && AppState.report.data.step1){
+    const d=AppState.report.data.step1;
+    document.getElementById('inc-type').value=d.incidentType||'';
+    document.getElementById('inc-date').value=d.date||'';
+    document.getElementById('inc-desc').value=d.description||'';
+  } else if(step===2 && AppState.report.data.step2){
+    const d=AppState.report.data.step2;
+    document.getElementById('loc-toggle').checked=d.includeLocation||false;
+    toggleLocation();
+    document.getElementById('loc-details').value=d.locationDetails||'';
+    const fs=document.getElementById('freq-slider');
+    fs.value=d.frequency||5;
+    updateSlider(fs,'freq-val');
+  } else if(step===3 && AppState.report.data.step3){
+    const d=AppState.report.data.step3;
+    const ss=document.getElementById('sev-slider');
+    ss.value=d.severity||3;
+    updateSlider(ss,'sev-val');
+    document.getElementById('add-notes').value=d.additionalNotes||'';
+    document.getElementById('consent').checked=d.consent||false;
+  }
+}
+
+function goToStep(n){
+  document.querySelectorAll('.fstep').forEach(s=>s.classList.remove('active'));
+  document.getElementById('fstep-'+n).classList.add('active');
+  for(let i=1;i<=3;i++){
+    const dot=document.getElementById('sdot-'+i);
+    dot.classList.remove('active','done');
+    if(i<n) dot.classList.add('done');
+    else if(i===n) dot.classList.add('active');
+    if(i<3){
+      const line=document.getElementById('sline-'+i);
+      line.classList.toggle('done', i<n);
+    }
+  }
+  AppState.report.step=n;
+  announce('Step '+n+' of 3');
+}
+
+function showCheckAnim(cb){
+  const el=document.getElementById('chk-anim');
+  el.classList.add('show');
+  setTimeout(()=>{ el.classList.remove('show'); if(cb) cb(); }, 900);
+}
+
+function nextStep(current){
+  if(current===1 && !validateStep1()) return;
+  saveStepData(current);
+  showCheckAnim(()=>{ goToStep(current+1); restoreStepData(current+1); });
+}
+
+function prevStep(current){
+  saveStepData(current);
+  goToStep(current-1);
+  restoreStepData(current-1);
+}
+
+function toggleLocation(){
+  const checked=document.getElementById('loc-toggle').checked;
+  const wrap=document.getElementById('loc-details-wrap');
+  const status=document.getElementById('loc-toggle-status');
+  wrap.style.display=checked?'block':'none';
+  status.textContent=checked?'Yes — location included':'No — location not included';
+}
+
+function submitReport(){
+  if(!validateStep3()) return;
+  saveStepData(3);
+  const code=generateRefCode();
+  AppState.report.data.referenceCode=code;
+  document.getElementById('ref-code').textContent=code;
+  document.getElementById('report-form').style.display='none';
+  document.querySelector('.steps').style.display='none';
+  const cs=document.getElementById('confirm-screen');
+  cs.style.display='block';
+  cs.focus();
+  announce('Your report has been submitted. Your reference code is '+code);
+}
+
+function resetReport(){
+  AppState.report={ step:1, data:{} };
+  document.getElementById('report-form').reset();
+  document.getElementById('report-form').style.display='block';
+  document.querySelector('.steps').style.display='flex';
+  document.getElementById('confirm-screen').style.display='none';
+  goToStep(1);
+  updateSlider(document.getElementById('freq-slider'),'freq-val');
+  updateSlider(document.getElementById('sev-slider'),'sev-val');
+}
+
+// ── Support Resources ──
+function renderResources(cat){
+  const grid=document.getElementById('res-grid');
+  const filtered=cat==='all'?RESOURCES:RESOURCES.filter(r=>r.category===cat);
+  grid.innerHTML=filtered.map(r=>`
+    <div class="res-card" role="listitem" aria-label="${r.name}">
+      <div><span class="badge badge-${r.category}">${r.category}</span></div>
+      <h3>${r.name}</h3>
+      <p class="res-desc">${r.description}</p>
+      <div class="res-contact">
+        ${r.phone?`<span>📞 ${r.phone}</span>`:''}
+        ${r.url?`<a href="${r.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${r.name} website (opens in new tab)">🔗 Visit website</a>`:''}
+      </div>
+      ${r.hours?`<div class="res-hours">🕐 ${r.hours}</div>`:''}
+    </div>`).join('');
+  document.querySelectorAll('.cat-btn').forEach(b=>{
+    const active=(b.textContent.toLowerCase().includes(cat)||( cat==='all'&&b.textContent==='All'));
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed', active?'true':'false');
+  });
+  announce(`Showing ${filtered.length} ${cat==='all'?'':cat+' '}resources`);
+}
+
+function filterRes(cat){ renderResources(cat); }
+
+// ── Chat ──
+function toggleChat(){
+  AppState.chat.open?closeChat():openChat();
+}
+
+function openChat(){
+  AppState.chat.open=true;
+  const panel=document.getElementById('chat-panel');
+  const fab=document.getElementById('chat-fab');
+  panel.classList.add('open');
+  fab.setAttribute('aria-expanded','true');
+  fab.setAttribute('aria-label','Close support chat');
+  if(AppState.chat.messages.length===0) addBotMsg("Hello 💜 I'm here for you. Everything you share here is completely confidential and won't be saved. How can I support you today?", FALLBACK_OPTIONS);
+  document.getElementById('chat-input').focus();
+}
+
+function closeChat(){
+  AppState.chat.open=false;
+  AppState.chat.messages=[];
+  const panel=document.getElementById('chat-panel');
+  const fab=document.getElementById('chat-fab');
+  panel.classList.remove('open');
+  fab.setAttribute('aria-expanded','false');
+  fab.setAttribute('aria-label','Open support chat');
+  document.getElementById('chat-msgs').innerHTML='';
+  document.getElementById('chat-opts').innerHTML='';
+  try{ localStorage.removeItem('speakup_chat'); }catch(e){}
+}
+
+function addBotMsg(text, opts){
+  AppState.chat.messages.push({role:'bot',text,timestamp:Date.now()});
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className='msg bot'; div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  const optsEl=document.getElementById('chat-opts');
+  optsEl.innerHTML='';
+  if(opts && opts.length){
+    opts.forEach(o=>{
+      const btn=document.createElement('button');
+      btn.className='chat-opt-btn';
+      btn.textContent=o;
+      btn.setAttribute('aria-label','Quick reply: '+o);
+      btn.onclick=()=>handleChatInput(o);
+      optsEl.appendChild(btn);
+    });
+  }
+}
+
+function addUserMsg(text){
+  AppState.chat.messages.push({role:'user',text,timestamp:Date.now()});
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className='msg user'; div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  document.getElementById('chat-opts').innerHTML='';
+}
+
+function getBotResponse(input){
+  const lower=input.toLowerCase();
+  for(const r of BOT_RESPONSES){
+    if(r.keywords.some(k=>lower.includes(k))) return r;
+  }
+  return null;
+}
+
+function handleChatInput(text){
+  if(!text.trim()) return;
+  addUserMsg(text);
+  const resp=getBotResponse(text);
+  setTimeout(()=>{
+    if(resp){ addBotMsg(resp.response, resp.options); }
+    else { addBotMsg("Thank you for sharing that with me 💜 I want to make sure you get the right support. Which of these feels most relevant to you?", FALLBACK_OPTIONS); }
+  }, 600);
+}
+
+function sendChat(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text) return;
+  input.value='';
+  handleChatInput(text);
+}
+
+function escalateChat(){
+  addBotMsg("I understand you'd like to speak with a human. 💜 Please call the National Domestic Violence Hotline at 1-800-799-7233 (available 24/7) or visit thehotline.org to chat live with a trained advocate.", ['Call 1-800-799-7233','Visit thehotline.org','I\'ll stay with the chatbot']);
+}
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Set max date for incident date to today
+  document.getElementById('inc-date').max=new Date().toISOString().split('T')[0];
+  // Init sliders
+  updateSlider(document.getElementById('freq-slider'),'freq-val');
+  updateSlider(document.getElementById('sev-slider'),'sev-val');
+  // Render support resources
+  renderResources('all');
+});
+</script>
+</body>
+</html>
